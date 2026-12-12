@@ -4,48 +4,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Svettlan 2026 Countdown</title>
+    <title>Svettlan 2026</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             min-height: 100vh;
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            background-color: #f5f5f5;
-            font-family: Arial, sans-serif;
+            padding: 30px 20px;
         }
 
         .container {
-            text-align: center;
-            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 20px;
+            margin: 0;
+            font-size: 2rem;
+            text-align: center;
         }
 
-        iframe {
+        .countdown {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .countdown iframe {
             width: 420px;
-            height: 184px;
             max-width: 100%;
+            height: 184px;
             border: none;
             border-radius: 5px;
         }
+
+        .spotify {
+            width: 100%;
+        }
+
+        .spotify iframe {
+            width: 100%;
+            height: 352px;
+            border: none;
+            border-radius: 12px;
+        }
     </style>
 </head>
+
 <body>
+    <main class="container">
 
-    <div class="container">
-        <iframe
-            src="https://countingdownto.com/w4/svettlan-2026-pati"
-            title="Svettlan 2026 countdown"
-            frameborder="0"
-            style="width:420px;height:184px;border-radius:5px;">
-        </iframe>
-    </div>
+        <div class="countdown">
+            <iframe
+                src="https://countingdownto.com/w4/svettlan-2026-pati"
+                title="Svettlan 2026 countdown"
+                frameborder="0">
+            </iframe>
+        </div>
 
+        <div class="spotify">
+            <iframe
+                data-testid="embed-iframe"
+                src="https://open.spotify.com/embed/playlist/6eZr43n848gNbGdhb6j2UR?utm_source=generator&si=6980e427479545a3"
+                title="Svettlan 2026 Spotify playlist"
+                width="100%"
+                height="352"
+                frameborder="0"
+                allowfullscreen
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy">
+            </iframe>
+        </div>
+
+    </main>
 </body>
 </html>
