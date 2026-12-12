@@ -1,0 +1,149 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 30px 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 10px;
+}
+
+.back-link {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.sort-actions {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0 0;
+}
+
+.sort-actions button {
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: #242424;
+    color: white;
+    cursor: pointer;
+    padding: 8px 10px;
+}
+
+.sort-actions button.active {
+    border-color: #66bb6a;
+    color: #66bb6a;
+}
+
+.purge-all {
+    display: block;
+    margin: 16px 0 0;
+    border: 1px solid #a84c4c;
+    border-radius: 6px;
+    background: transparent;
+    color: #ff8585;
+    cursor: pointer;
+    padding: 9px 12px;
+}
+
+.purge-all[hidden] {
+    display: none;
+}
+
+.status {
+    min-height: 20px;
+    color: #b8b8b8;
+}
+
+.status.error {
+    color: #ff8585;
+}
+
+.rows {
+    display: grid;
+    gap: 8px;
+}
+
+.name-group {
+    display: grid;
+    gap: 8px;
+}
+
+.name-header {
+    margin: 12px 0 2px;
+    color: #ddd;
+    font-size: 1rem;
+}
+
+.data-row {
+    display: grid;
+    grid-template-columns: 32px minmax(70px, 0.55fr) minmax(0, 1.8fr) minmax(130px, auto);
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #242424;
+}
+
+.name-group .data-row {
+    grid-template-columns: 32px minmax(0, 1fr) minmax(130px, auto);
+}
+
+.data-row strong,
+.data-row p {
+    overflow-wrap: anywhere;
+}
+
+.data-row p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.done-mark {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    color: #777;
+    display: grid;
+    place-items: center;
+}
+
+.done-mark.is-done {
+    border-color: #66bb6a;
+    color: #66bb6a;
+}
+
+.row-dates {
+    display: grid;
+    gap: 3px;
+    color: #aaa;
+    font-size: 0.78rem;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .data-row {
+        grid-template-columns: 32px minmax(70px, 0.55fr) minmax(0, 1.8fr);
+    }
+
+    .name-group .data-row {
+        grid-template-columns: 32px minmax(0, 1fr);
+    }
+
+    .row-dates {
+        grid-column: 2 / -1;
+        text-align: left;
+    }
+}
