@@ -42,6 +42,19 @@ for insert
 to anon, authenticated
 with check (true);
 
+do $$
+begin
+    if not exists (
+        select 1
+        from pg_publication_tables
+        where pubname = 'supabase_realtime'
+          and schemaname = 'public'
+          and tablename = 'rows'
+    ) then
+        alter publication supabase_realtime add table public.rows;
+    end;
+end $$;
+
 drop policy if exists "Public can delete rows" on public.rows;
 create policy "Public can delete rows"
 on public.rows

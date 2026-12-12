@@ -302,3 +302,23 @@ deleteAllButton.addEventListener("click", deleteAllRows);
 markAllButton.addEventListener("click", markAllRowsDone);
 form.addEventListener("submit", insertRow);
 retrieveRows();
+
+if (isConfigured() && window.supabase) {
+    const realtimeClient = window.supabase.createClient(
+        config.url,
+        config.anonKey
+    );
+
+    realtimeClient
+        .channel("rows-live")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: config.table
+            },
+            () => retrieveRows()
+        )
+        .subscribe();
+}
