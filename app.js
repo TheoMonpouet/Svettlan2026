@@ -10,6 +10,25 @@ const deleteAllButton = document.querySelector("#delete-all");
 const markAllButton = document.querySelector("#mark-all");
 let deleteConfirmTimeout;
 let markConfirmTimeout;
+let savedName = null;
+
+try {
+    savedName = localStorage.getItem("svettlan-selected-name");
+} catch (error) {
+    savedName = null;
+}
+
+if (savedName && [...nameInput.options].some((option) => option.value === savedName)) {
+    nameInput.value = savedName;
+}
+
+nameInput.addEventListener("change", () => {
+    try {
+        localStorage.setItem("svettlan-selected-name", nameInput.value);
+    } catch (error) {
+        // The selection will remain active for this page session.
+    }
+});
 
 function resetBulkButtonLabels() {
     deleteAllButton.dataset.confirming = "false";
