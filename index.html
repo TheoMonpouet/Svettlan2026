@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Svettlan 2026</title>
+    <title>Svett inköpslista</title>
 
     <style>
         * {
@@ -25,10 +25,32 @@
 
         .container {
             width: 100%;
-            max-width: 600px;
+            max-width: 1000px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 25px;
+        }
+
+        .content-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+            align-items: start;
+            gap: 25px;
+        }
+
+        .supabase-panel,
+        .media-column,
+        .countdown,
+        .spotify,
+        .rows,
+        .data-row {
+            min-width: 0;
+        }
+
+        .media-column {
+            display: grid;
             gap: 25px;
         }
 
@@ -39,7 +61,8 @@
         }
 
         .countdown {
-            width: 100%;
+            width: 420px;
+            max-width: 100%;
             display: flex;
             justify-content: center;
         }
@@ -53,41 +76,306 @@
         }
 
         .spotify {
-            width: 100%;
+            width: 420px;
+            max-width: 100%;
         }
 
         .spotify iframe {
             width: 100%;
-            height: 352px;
+            height: 480px;
             border: none;
             border-radius: 12px;
         }
+
+        .supabase-panel {
+            width: 100%;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #1a1a1a;
+        }
+
+        @media (max-width: 800px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-row {
+                grid-template-columns: 32px minmax(60px, 0.6fr) minmax(0, 1.7fr) 32px;
+            }
+        }
+
+        .supabase-panel h2 {
+            margin: 0 0 16px;
+            font-size: 1.25rem;
+        }
+
+        .row-form {
+            display: grid;
+            gap: 10px;
+        }
+
+        .row-form label {
+            display: grid;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .row-form input,
+        .row-form textarea {
+            width: 100%;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #111;
+            color: white;
+            font: inherit;
+            padding: 10px;
+        }
+
+        .row-form select {
+            width: 100%;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #111;
+            color: white;
+            font: inherit;
+            padding: 10px;
+        }
+
+        .row-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .row-form button,
+        .delete-button {
+            border: 0;
+            border-radius: 6px;
+            background: #1db954;
+            color: #08140b;
+            cursor: pointer;
+            font-weight: 700;
+            padding: 10px 14px;
+        }
+
+        .row-form button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .bulk-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .bulk-actions[hidden] {
+            display: none;
+        }
+
+        .bulk-actions button {
+            border: 1px solid #555;
+            background: #242424;
+            color: white;
+        }
+
+        .bulk-actions .delete-all {
+            border-color: #a84c4c;
+            color: #ff8585;
+        }
+
+        .bulk-actions .mark-all {
+            border-color: #4a8f50;
+            color: #66bb6a;
+        }
+
+        .status {
+            min-height: 20px;
+            margin: 12px 0;
+            color: #b8b8b8;
+            font-size: 0.9rem;
+        }
+
+        .status.error {
+            color: #ff8585;
+        }
+
+        .rows {
+            display: grid;
+            gap: 10px;
+        }
+
+        .data-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: 32px minmax(70px, 0.55fr) minmax(0, 1.8fr) 32px;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #242424;
+        }
+
+        .data-row::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            z-index: 10;
+            right: 8px;
+            bottom: calc(100% + 6px);
+            max-width: 250px;
+            padding: 7px 9px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #080808;
+            color: white;
+            font-size: 0.78rem;
+            line-height: 1.3;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(3px);
+            transition: opacity 0.12s ease, transform 0.12s ease;
+        }
+
+        .data-row:hover::after,
+        .data-row:focus-within::after {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .data-row strong {
+            overflow-wrap: anywhere;
+        }
+
+        .data-row p {
+            margin: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .delete-button {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            background: transparent;
+            color: #f06464;
+        }
+
+        .delete-button img {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        .delete-button:hover,
+        .delete-button:focus-visible {
+            color: #ff8585;
+        }
+
+        .all-entries-link {
+            display: block;
+            width: fit-content;
+            margin: 14px auto 0;
+            color: #777;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .all-entries-link:hover,
+        .all-entries-link:focus-visible {
+            color: #bbb;
+            text-decoration: underline;
+        }
+
+        .done-button {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: 1px solid #4caf50;
+            border-radius: 50%;
+            background: transparent;
+            color: #66bb6a;
+            cursor: pointer;
+        }
+
+        .done-button svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .done-button:hover,
+        .done-button:focus-visible {
+            background: #66bb6a;
+            color: #08140b;
+        }
     </style>
+    <script src="./supabase-config.js" defer></script>
+    <script src="./app.js" defer></script>
 </head>
 
 <body>
     <main class="container">
+        <div class="content-grid">
+            <div class="media-column">
+                <div class="countdown">
+                    <iframe
+                        src="https://countingdownto.com/w4/svettlan-2026-pati"
+                        title="Nedräkning till Svettlan 2026"
+                        frameborder="0">
+                    </iframe>
+                </div>
 
-        <div class="countdown">
-            <iframe
-                src="https://countingdownto.com/w4/svettlan-2026-pati"
-                title="Svettlan 2026 countdown"
-                frameborder="0">
-            </iframe>
-        </div>
+                <div class="spotify">
+                    <iframe
+                        data-testid="embed-iframe"
+                        src="https://open.spotify.com/embed/playlist/6eZr43n848gNbGdhb6j2UR?utm_source=generator&si=6980e427479545a3"
+                        title="Svettlan 2026-Spellista"
+                        width="100%"
+                        height="480"
+                        frameborder="0"
+                        allowfullscreen
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy">
+                    </iframe>
+                </div>
+            </div>
 
-        <div class="spotify">
-            <iframe
-                data-testid="embed-iframe"
-                src="https://open.spotify.com/embed/playlist/6eZr43n848gNbGdhb6j2UR?utm_source=generator&si=6980e427479545a3"
-                title="Svettlan 2026 Spotify playlist"
-                width="100%"
-                height="352"
-                frameborder="0"
-                allowfullscreen
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy">
-            </iframe>
+            <section class="supabase-panel" aria-labelledby="data-heading">
+                <h2 id="data-heading">Svett inköpslista</h2>
+                <form id="row-form" class="row-form">
+                    <label>
+                        Namn
+                        <select id="name" name="Name" required>
+                            <option value="Théo">Théo</option>
+                            <option value="Ralle">Ralle</option>
+                            <option value="Joel">Joel</option>
+                            <option value="Dennis">Dennis</option>
+                            <option value="Andreas">Andreas</option>
+                            <option value="Edvin">Edvin</option>
+                        </select>
+                    </label>
+                    <label>
+                        Text
+                        <textarea id="text" name="text" required></textarea>
+                    </label>
+                    <button type="submit">Lägg till i inköpslistan</button>
+                    <div class="bulk-actions" hidden>
+                        <button id="delete-all" class="delete-all" type="button">Ta bort alla</button>
+                        <button id="mark-all" class="mark-all" type="button">Markera alla som klara</button>
+                    </div>
+                </form>
+                <p id="status" class="status" role="status" aria-live="polite"></p>
+                <div id="rows" class="rows"></div>
+                <a class="all-entries-link" href="./all.html">Visa alla poster</a>
+            </section>
         </div>
 
     </main>

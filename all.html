@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alla poster</title>
+    <link rel="stylesheet" href="./all.css">
+    <script src="./supabase-config.js" defer></script>
+    <script src="./all.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <h1>Alla poster</h1>
+        <a class="back-link" href="./index.html">Tillbaka till inköpslistan</a>
+        <div class="sort-actions">
+            <button id="sort-name" type="button">Gruppera efter namn</button>
+            <button id="sort-date" class="active" type="button">Sortera efter datum</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div id="all-rows" class="rows"></div>
+        <button id="purge-all" class="purge-all" type="button" hidden>Ta bort allt permanent</button>
+    </main>
+</body>
+</html>
