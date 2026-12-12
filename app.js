@@ -8,6 +8,11 @@ const rowsElement = document.querySelector("#rows");
 const bulkActions = document.querySelector(".bulk-actions");
 const deleteAllButton = document.querySelector("#delete-all");
 const markAllButton = document.querySelector("#mark-all");
+const statOutstanding = document.querySelector("#stat-outstanding");
+const statAssignment = document.querySelector("#stat-assignment");
+const statUnpaidTotal = document.querySelector("#stat-unpaid-total");
+const people = ["Théo", "Ralle", "Joel", "Dennis", "Andreas", "Edvin"];
+let presentPeople = [...people];
 let deleteConfirmTimeout;
 let markConfirmTimeout;
 let savedName = null;
@@ -20,6 +25,60 @@ try {
 
 if (savedName && [...nameInput.options].some((option) => option.value === savedName)) {
     nameInput.value = savedName;
+}
+
+async function retrievePresentPeople() {
+    if (!isConfigured()) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${config.url}/rest/v1/PresentPeople?select=username,present&present=eq.true`,
+            {
+                headers: {
+                    apikey: config.anonKey,
+                    Authorization: `Bearer ${config.anonKey}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            return;
+        }
+
+        const rows = await response.json();
+        presentPeople = people.filter((person) =>
+            rows.some((row) => row.username === person)
+        );
+
+        const selectedName = nameInput.value;
+        nameInput.replaceChildren();
+        for (const person of presentPeople) {
+            const option = document.createElement("option");
+            option.value = person;
+            option.textContent = person;
+            nameInput.append(option);
+        }
+
+        if (presentPeople.includes(selectedName)) {
+            nameInput.value = selectedName;
+        } else if (presentPeople.includes(savedName)) {
+            nameInput.value = savedName;
+        } else if (presentPeople.length) {
+            nameInput.value = presentPeople[0];
+        }
+
+        if (nameInput.value) {
+            try {
+                localStorage.setItem("svettlan-selected-name", nameInput.value);
+            } catch (error) {
+                // The selection remains active for this page session.
+            }
+        }
+    } catch (error) {
+        presentPeople = [...people];
+    }
 }
 
 nameInput.addEventListener("change", () => {
@@ -291,6 +350,54 @@ async function markAllRowsDone() {
     }
 }
 
+async function checkUnassignedReceiptRows() {
+    if (!isConfigured()) {
+        statOutstanding.textContent = "–";
+        statAssignment.textContent = "–";
+        statUnpaidTotal.textContent = "–";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${config.url}/rest/v1/ReceiptRows?select=id,Username,PaidBy,amount,is_paid,is_shared`,
+            {
+                headers: {
+                    apikey: config.anonKey,
+                    Authorization: `Bearer ${config.anonKey}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            statOutstanding.textContent = "–";
+            statAssignment.textContent = "–";
+            statUnpaidTotal.textContent = "–";
+            return;
+        }
+
+        const rows = await response.json();
+        const outstandingRows = rows.filter((row) => row.is_paid !== true);
+        const incompleteRows = outstandingRows.filter((row) =>
+            row.is_shared !== true &&
+            (row.Username == null || row.PaidBy == null)
+        );
+        const unpaidTotal = outstandingRows.reduce((total, row) => {
+            const amount = Number(row.amount);
+            return total + (Number.isFinite(amount) ? amount : 0);
+        }, 0);
+
+        statOutstanding.textContent = String(outstandingRows.length);
+        statAssignment.textContent = String(incompleteRows.length);
+        statUnpaidTotal.textContent =
+            `${unpaidTotal.toFixed(2).replace(".", ",")} kr`;
+    } catch (error) {
+        statOutstanding.textContent = "–";
+        statAssignment.textContent = "–";
+        statUnpaidTotal.textContent = "–";
+    }
+}
+
 textInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
@@ -302,6 +409,8 @@ deleteAllButton.addEventListener("click", deleteAllRows);
 markAllButton.addEventListener("click", markAllRowsDone);
 form.addEventListener("submit", insertRow);
 retrieveRows();
+checkUnassignedReceiptRows();
+retrievePresentPeople();
 
 if (isConfigured() && window.supabase) {
     const realtimeClient = window.supabase.createClient(
@@ -319,6 +428,19 @@ if (isConfigured() && window.supabase) {
                 table: config.table
             },
             () => retrieveRows()
+        )
+        .subscribe();
+
+    realtimeClient
+        .channel("receipt-assignments-live")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "ReceiptRows"
+            },
+            () => checkUnassignedReceiptRows()
         )
         .subscribe();
 }

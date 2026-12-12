@@ -11,6 +11,41 @@ body {
     padding: 30px 20px;
 }
 
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    background:
+        url("./icons/SvettSquad3_2.png") 8% 12% / 78px 78px no-repeat,
+        url("./icons/SvettSquad3_2.png") 88% 16% / 62px 62px no-repeat,
+        url("./icons/SvettSquad3_2.png") 35% 8% / 52px 52px no-repeat,
+        url("./icons/SvettSquad3_2.png") 68% 34% / 70px 70px no-repeat,
+        url("./icons/SvettSquad3_2.png") 16% 82% / 92px 92px no-repeat,
+        url("./icons/SvettSquad3_2.png") 84% 78% / 82px 82px no-repeat,
+        url("./icons/SvettSquad3_2.png") 52% 54% / 54px 54px no-repeat,
+        url("./icons/SvettSquad3_2.png") 26% 42% / 68px 68px no-repeat,
+        url("./icons/SvettSquad3_2.png") 96% 48% / 74px 74px no-repeat,
+        url("./icons/SvettSquad3_2.png") 42% 88% / 58px 58px no-repeat,
+        url("./icons/SvettSquad3_2.png") 62% 92% / 88px 88px no-repeat,
+        url("./icons/SvettSquad3_2.png") 4% 58% / 58px 58px no-repeat,
+        url("./icons/SvettSquad3_2.png") 72% 66% / 48px 48px no-repeat,
+        url("./icons/SvettSquad3_2.png") 18% 28% / 64px 64px no-repeat,
+        url("./icons/SvettSquad3_2.png") 48% 24% / 72px 72px no-repeat,
+        url("./icons/SvettSquad3_2.png") 92% 92% / 56px 56px no-repeat,
+        url("./icons/SvettSquad3_2.png") 34% 64% / 82px 82px no-repeat,
+        url("./icons/SvettSquad3_2.png") 56% 72% / 60px 60px no-repeat,
+        url("./icons/SvettSquad3_2.png") 76% 6% / 44px 44px no-repeat,
+        url("./icons/SvettSquad3_2.png") 24% 96% / 50px 50px no-repeat;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+}
+
 .container {
     width: 100%;
     max-width: 900px;

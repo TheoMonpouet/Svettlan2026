@@ -1,0 +1,207 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    background:
+        url("./icons/SvettSquad3_2.png") 8% 12% / 78px 78px no-repeat,
+        url("./icons/SvettSquad3_2.png") 88% 16% / 62px 62px no-repeat,
+        url("./icons/SvettSquad3_2.png") 35% 8% / 52px 52px no-repeat,
+        url("./icons/SvettSquad3_2.png") 68% 34% / 70px 70px no-repeat,
+        url("./icons/SvettSquad3_2.png") 16% 82% / 92px 92px no-repeat,
+        url("./icons/SvettSquad3_2.png") 84% 78% / 82px 82px no-repeat,
+        url("./icons/SvettSquad3_2.png") 52% 54% / 54px 54px no-repeat,
+        url("./icons/SvettSquad3_2.png") 26% 42% / 68px 68px no-repeat,
+        url("./icons/SvettSquad3_2.png") 96% 48% / 74px 74px no-repeat,
+        url("./icons/SvettSquad3_2.png") 42% 88% / 58px 58px no-repeat,
+        url("./icons/SvettSquad3_2.png") 62% 92% / 88px 88px no-repeat,
+        url("./icons/SvettSquad3_2.png") 4% 58% / 58px 58px no-repeat,
+        url("./icons/SvettSquad3_2.png") 72% 66% / 48px 48px no-repeat,
+        url("./icons/SvettSquad3_2.png") 18% 28% / 64px 64px no-repeat,
+        url("./icons/SvettSquad3_2.png") 48% 24% / 72px 72px no-repeat,
+        url("./icons/SvettSquad3_2.png") 92% 92% / 56px 56px no-repeat,
+        url("./icons/SvettSquad3_2.png") 34% 64% / 82px 82px no-repeat,
+        url("./icons/SvettSquad3_2.png") 56% 72% / 60px 60px no-repeat,
+        url("./icons/SvettSquad3_2.png") 76% 6% / 44px 44px no-repeat,
+        url("./icons/SvettSquad3_2.png") 24% 96% / 50px 50px no-repeat;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 10px;
+}
+
+.back-link {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.status {
+    min-height: 20px;
+    color: #b8b8b8;
+}
+
+.status.error {
+    color: #ff8585;
+}
+
+.person-groups {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.person-group {
+    border: 1px solid #333;
+    border-radius: 8px;
+    background: #1a1a1a;
+    padding: 10px;
+}
+
+.person-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.person-heading h2,
+.person-heading p {
+    margin: 0;
+}
+
+.person-heading h2 {
+    font-size: 1.05rem;
+}
+
+.person-heading p {
+    color: #83d98b;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.summary-items {
+    display: grid;
+    gap: 3px;
+}
+
+.summary-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 5px 0;
+    border-top: 1px solid #292929;
+}
+
+.summary-row span:last-child {
+    font-variant-numeric: tabular-nums;
+}
+
+.payer-groups {
+    display: grid;
+    gap: 7px;
+}
+
+.payer-subgroup {
+    border: 1px solid #315338;
+    border-radius: 6px;
+    background: #18351d;
+    padding: 8px;
+}
+
+.payer-subgroup-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: baseline;
+    margin-bottom: 4px;
+}
+
+.payer-subgroup-heading h3,
+.payer-subgroup-heading p {
+    margin: 0;
+}
+
+.payer-subgroup-heading h3 {
+    font-size: 0.95rem;
+}
+
+.payer-subgroup-heading p {
+    color: #83d98b;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.settlements {
+    margin-top: 12px;
+    border: 1px solid #3f8f49;
+    border-radius: 8px;
+    background: #18351d;
+    padding: 10px;
+}
+
+.settlements[hidden] {
+    display: none;
+}
+
+.settlements h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.settlement-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    border-top: 1px solid #315338;
+}
+
+.settlement-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.paid-button {
+    border: 1px solid #4a8f50;
+    border-radius: 6px;
+    background: #18351d;
+    color: #83d98b;
+    cursor: pointer;
+    padding: 5px 8px;
+    font-weight: 700;
+}
+
+.paid-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
