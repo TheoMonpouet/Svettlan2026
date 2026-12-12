@@ -100,6 +100,10 @@
                 grid-template-columns: 1fr;
             }
 
+            .media-column {
+                display: none;
+            }
+
             .data-row {
                 grid-template-columns: 32px minmax(60px, 0.6fr) minmax(0, 1.7fr) 32px;
             }
@@ -318,6 +322,7 @@
         }
     </style>
     <script src="./supabase-config.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
     <script src="./app.js" defer></script>
 </head>
 
