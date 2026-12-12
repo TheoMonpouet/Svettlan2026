@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inställningar</title>
+    <link rel="stylesheet" href="./settings.css">
+    <script src="./supabase-config.js" defer></script>
+    <script src="./settings.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <h1>Inställningar</h1>
+        <a class="back-link" href="./index.html">Tillbaka till inköpslistan</a>
+
+        <section class="panel" aria-labelledby="present-heading">
+            <h2 id="present-heading">Närvarande personer</h2>
+            <div id="people-list" class="people-list"></div>
+            <button id="save-presence" class="save-button" type="button">Spara</button>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kvittosammanställning</title>
+    <link rel="stylesheet" href="./receipt-summary.css">
+    <script src="./supabase-config.js" defer></script>
+    <script src="./receipt-summary.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <h1>Kvittosammanställning</h1>
+        <a class="back-link" href="./index.html">Tillbaka till inköpslistan</a>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div id="person-groups" class="person-groups"></div>
+        <section id="settlements" class="settlements" hidden>
+            <h2>Vem ska betala vem</h2>
+            <div id="settlement-list"></div>
+        </section>
+    </main>
+</body>
+</html>

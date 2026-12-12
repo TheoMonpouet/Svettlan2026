@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kvittohjälp</title>
+    <link rel="stylesheet" href="./receipt.css">
+    <script src="./supabase-config.js" defer></script>
+    <script src="./receipt.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <h1>Kvittohjälp</h1>
+        <a class="back-link" href="./index.html">Tillbaka till inköpslistan</a>
+
+        <section class="panel" aria-labelledby="prompt-heading">
+            <div class="section-heading">
+                <h2 id="prompt-heading">Prompt till ChatGPT</h2>
+                <button id="copy-prompt" type="button">Kopiera prompt</button>
+            </div>
+            <textarea id="chatgpt-prompt" readonly>Read the receipt picture and turn it into CSV only. Use this exact header:
+item,cost
+
+One line per purchased item. Put the item name in "item" and the item price in "cost". Use a decimal point for costs, do not include currency symbols or thousands separators, and exclude subtotals, totals, taxes, payment methods, store information, and dates. If an item name or cost is unclear, still make a reasonable guess and do not add any notes outside the CSV.
+
+Example:
+item,cost
+Milk,24.90
+Bread,32.50</textarea>
+            <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="csv-heading">
+            <h2 id="csv-heading">Klistra in CSV</h2>
+            <textarea id="csv-input" placeholder="item,cost&#10;Milk,24.90&#10;Bread,32.50"></textarea>
+            <button id="parse-csv" class="primary-button" type="button">Tolka CSV</button>
+            <p id="parse-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="rows-heading">
+            <div class="section-heading">
+                <h2 id="rows-heading">Granskade rader</h2>
+                <button id="add-row" type="button">Lägg till rad</button>
+            </div>
+            <div class="payer-field">
+                <label for="receipt-payer">Vem betalade hela kvittot?</label>
+                <select id="receipt-payer" name="PaidBy" required>
+                    <option value="">Välj person</option>
+                    <option value="Théo">Théo</option>
+                    <option value="Ralle">Ralle</option>
+                    <option value="Joel">Joel</option>
+                    <option value="Dennis">Dennis</option>
+                    <option value="Andreas">Andreas</option>
+                    <option value="Edvin">Edvin</option>
+                </select>
+            </div>
+            <div id="receipt-rows" class="receipt-rows"></div>
+            <p id="receipt-total" class="receipt-total">Totalt: 0,00 kr</p>
+            <button id="save-receipt" class="save-button" type="button" disabled>Spara</button>
+            <p id="save-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tilldela saker</title>
+    <link rel="stylesheet" href="./receipt-assign.css">
+    <script src="./supabase-config.js" defer></script>
+    <script src="./receipt-assign.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <h1>Tilldela saker</h1>
+        <a class="back-link" href="./index.html">Tillbaka till inköpslistan</a>
+
+        <section class="filter-panel" aria-label="Datumfilter">
+            <label for="date-filter">
+                Visa tilldelade rader sedan
+                <input id="date-filter" type="datetime-local">
+            </label>
+            <p>Rader utan person eller betalare visas alltid oavsett datum.</p>
+        </section>
+
+        <div class="toolbar">
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <button id="add-row" type="button">Lägg till rad</button>
+        </div>
+        <div id="receipt-rows" class="receipt-rows"></div>
+    </main>
+</body>
+</html>
