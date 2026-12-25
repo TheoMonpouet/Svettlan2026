@@ -136,6 +136,10 @@
             }
 
             .media-column {
+                display: grid;
+            }
+
+            .spotify {
                 display: none;
             }
 
@@ -377,6 +381,39 @@
             color: #83d98b;
         }
 
+        .restaurant-actions {
+            display: grid;
+            gap: 7px;
+            width: 420px;
+            max-width: 100%;
+        }
+
+        .restaurant-actions a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            padding: 6px 10px;
+            text-decoration: none;
+        }
+
+        .restaurant-actions img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .restaurant-actions a:hover,
+        .restaurant-actions a:focus-visible {
+            border-color: #777;
+            background: #2c2c2c;
+        }
+
         .settings-link {
             position: fixed;
             left: 14px;
@@ -441,12 +478,15 @@
     <main class="container">
         <div class="content-grid">
             <div class="media-column">
-                <div class="countdown">
-                    <iframe
-                        src="https://countingdownto.com/w4/svettlan-2026-pati"
-                        title="Nedräkning till Svettlan 2026"
-                        frameborder="0">
-                    </iframe>
+                <div class="restaurant-actions">
+                    <a href="https://lillavalentina.se/meny-8754229" target="_blank" rel="noopener noreferrer">
+                        <img src="./assets/lilla-valentina-round.png" alt="">
+                        <span>0851173704</span>
+                    </a>
+                    <a href="https://pizzeriaistanbul.se/meny/" target="_blank" rel="noopener noreferrer">
+                        <img src="./assets/istanbul-pizzeria-round.png" alt="">
+                        <span>0851170144</span>
+                    </a>
                 </div>
 
                 <div class="spotify">
