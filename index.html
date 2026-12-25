@@ -143,14 +143,6 @@
                 display: none;
             }
 
-            .restaurant-action.call-action {
-                display: grid;
-            }
-
-            .restaurant-actions .restaurant-row {
-                grid-template-columns: minmax(0, 1fr) 48px 48px;
-            }
-
             .data-row {
                 grid-template-columns: 32px minmax(60px, 0.6fr) minmax(0, 1.7fr) 32px;
             }
@@ -333,10 +325,6 @@
             text-decoration: none;
         }
 
-        .restaurant-action.call-action {
-            display: none;
-        }
-
         .all-entries-link:hover,
         .all-entries-link:focus-visible {
             color: #bbb;
@@ -402,7 +390,7 @@
 
         .restaurant-actions .restaurant-row {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 48px;
+            grid-template-columns: minmax(0, 1fr) 48px 48px;
             align-items: center;
             gap: 7px;
             padding: 7px;
