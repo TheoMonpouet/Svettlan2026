@@ -143,6 +143,14 @@
                 display: none;
             }
 
+            .restaurant-action.call-action {
+                display: grid;
+            }
+
+            .restaurant-actions .restaurant-row {
+                grid-template-columns: minmax(0, 1fr) 48px 48px;
+            }
+
             .data-row {
                 grid-template-columns: 32px minmax(60px, 0.6fr) minmax(0, 1.7fr) 32px;
             }
@@ -325,6 +333,10 @@
             text-decoration: none;
         }
 
+        .restaurant-action.call-action {
+            display: none;
+        }
+
         .all-entries-link:hover,
         .all-entries-link:focus-visible {
             color: #bbb;
@@ -388,17 +400,22 @@
             max-width: 100%;
         }
 
-        .restaurant-actions a {
+        .restaurant-actions .restaurant-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 48px;
+            align-items: center;
+            gap: 7px;
+            padding: 7px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #1a1a1a;
+        }
+
+        .restaurant-info {
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 10px;
-            border: 1px solid #555;
-            border-radius: 6px;
-            background: #242424;
-            color: white;
-            padding: 6px 10px;
-            text-decoration: none;
+            min-width: 0;
         }
 
         .restaurant-actions img {
@@ -408,8 +425,37 @@
             object-fit: cover;
         }
 
-        .restaurant-actions a:hover,
-        .restaurant-actions a:focus-visible {
+        .restaurant-info span {
+            overflow: hidden;
+            color: white;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .restaurant-action {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            text-decoration: none;
+        }
+
+        .restaurant-action svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .restaurant-action:hover,
+        .restaurant-action:focus-visible {
             border-color: #777;
             background: #2c2c2c;
         }
@@ -479,14 +525,38 @@
         <div class="content-grid">
             <div class="media-column">
                 <div class="restaurant-actions">
-                    <a href="https://lillavalentina.se/meny-8754229" target="_blank" rel="noopener noreferrer">
-                        <img src="./assets/lilla-valentina-round.png" alt="">
-                        <span>0851173704</span>
-                    </a>
-                    <a href="https://pizzeriaistanbul.se/meny/" target="_blank" rel="noopener noreferrer">
-                        <img src="./assets/istanbul-pizzeria-round.png" alt="">
-                        <span>0851170144</span>
-                    </a>
+                    <div class="restaurant-row">
+                        <div class="restaurant-info">
+                            <img src="./assets/lilla-valentina-round.png" alt="">
+                            <span>Lilla Valentina</span>
+                        </div>
+                        <a class="restaurant-action" href="https://lillavalentina.se/meny-8754229" target="_blank" rel="noopener noreferrer" aria-label="Öppna Lilla Valentinas meny">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 4h14M5 8h14M5 12h10M5 16h14M5 20h10"></path>
+                            </svg>
+                        </a>
+                        <a class="restaurant-action call-action" href="tel:0851173704" aria-label="Ring Lilla Valentina">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.32 1.78.6 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.28 1.73.48 2.63.6A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                        </a>
+                    </div>
+                    <div class="restaurant-row">
+                        <div class="restaurant-info">
+                            <img src="./assets/istanbul-pizzeria-round.png" alt="">
+                            <span>Istanbul Pizzeria</span>
+                        </div>
+                        <a class="restaurant-action" href="https://pizzeriaistanbul.se/meny/" target="_blank" rel="noopener noreferrer" aria-label="Öppna Istanbul Pizzerias meny">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 4h14M5 8h14M5 12h10M5 16h14M5 20h10"></path>
+                            </svg>
+                        </a>
+                        <a class="restaurant-action call-action" href="tel:0851170144" aria-label="Ring Istanbul Pizzeria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.32 1.78.6 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.28 1.73.48 2.63.6A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
 
                 <div class="spotify">
