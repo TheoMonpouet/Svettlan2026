@@ -303,6 +303,21 @@
             gap: 8px;
         }
 
+        .modal-back {
+            padding: 8px 12px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            cursor: pointer;
+        }
+
+        .modal-back:hover,
+        .modal-back:focus-visible {
+            border-color: #66bb6a;
+            color: #66bb6a;
+        }
+
         .edit-button {
             display: grid;
             place-items: center;
@@ -398,6 +413,43 @@
         .article-form textarea {
             min-height: 160px;
             resize: vertical;
+        }
+
+        .content-field {
+            position: relative;
+        }
+
+        .article-suggestions {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: 0;
+            z-index: 10;
+            max-height: 220px;
+            overflow-y: auto;
+            margin-top: 4px;
+            padding: 6px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #1a1a1a;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .article-form .article-suggestion {
+            display: block;
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 4px;
+            background: transparent;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .article-form .article-suggestion:hover,
+        .article-form .article-suggestion.active {
+            background: #2d5b32;
         }
 
         .article-form button {
@@ -497,6 +549,21 @@
             white-space: pre-wrap;
             line-height: 1.6;
             color: #ddd;
+        }
+
+        .article-reference {
+            padding: 0;
+            border: 0;
+            border-bottom: 1px dotted #66bb6a;
+            background: transparent;
+            color: #78c97c;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .article-reference:hover,
+        .article-reference:focus-visible {
+            color: #a0dda3;
         }
 
         .image-reference {
@@ -618,6 +685,7 @@
             <header class="modal-header">
                 <h2 id="modal-title"></h2>
                 <div class="modal-actions">
+                    <button id="modal-back" class="modal-back" type="button" hidden>← Tillbaka</button>
                     <button id="modal-edit" class="edit-button" type="button" aria-label="Redigera artikel" title="Redigera artikel">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 20h9"></path>
@@ -651,8 +719,12 @@
                 </label>
                 <label>
                     Innehåll
-                    <textarea name="content" required></textarea>
+                    <div class="content-field">
+                        <textarea name="content" required aria-autocomplete="list" aria-controls="article-suggestions" aria-expanded="false"></textarea>
+                        <div id="article-suggestions" class="article-suggestions" role="listbox" hidden></div>
+                    </div>
                     <span class="field-hint">Du kan klistra in en bild direkt här. För att referera till en uppladdad bild, skriv <code>{key}{text}</code>, till exempel <code>{hero}{Testbild}</code>.</span>
+                    <span class="field-hint">Skriv <code>@</code> följt av artikelnamn för att referera till en annan artikel.</span>
                 </label>
                 <label>
                     Bild (upload)

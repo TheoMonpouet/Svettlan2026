@@ -8,6 +8,7 @@ const modalTitle = document.querySelector("#modal-title");
 const modalContent = document.querySelector("#modal-content");
 const modalDetails = document.querySelector("#modal-details");
 const modalClose = document.querySelector("#modal-close");
+const modalBack = document.querySelector("#modal-back");
 const modalEdit = document.querySelector("#modal-edit");
 const modalDelete = document.querySelector("#modal-delete");
 const addButton = document.querySelector("#add-button");
@@ -17,6 +18,8 @@ const addForm = document.querySelector("#add-form");
 const addStatus = document.querySelector("#add-status");
 const addTitle = document.querySelector("#add-title");
 const addSubmit = document.querySelector("#add-submit");
+const contentInput = addForm.elements.content;
+const articleSuggestions = document.querySelector("#article-suggestions");
 const imageFile = document.querySelector("#image-file");
 const imagePreviews = document.querySelector("#image-previews");
 const discardModal = document.querySelector("#discard-modal");
@@ -33,6 +36,11 @@ let editMode = false;
 let editingArticle = null;
 let removedExistingImages = [];
 let editBaseline = null;
+let articlePath = [];
+let mentionStart = -1;
+let mentionQuery = "";
+let mentionMatches = [];
+let mentionActiveIndex = -1;
 
 function isConfigured() {
     return Boolean(
@@ -106,6 +114,14 @@ function normalize(value) {
         .toLowerCase();
 }
 
+function decodeMentionValue(value) {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}
+
 function formatDate(value) {
     if (!value) {
         return "";
@@ -156,7 +172,10 @@ function addDetail(label, value) {
 }
 
 function openArticle(article, card) {
-    lastFocusedCard = card;
+    if (card) {
+        lastFocusedCard = card;
+        articlePath = [];
+    }
     editingArticle = article;
     modalTitle.textContent = article.title || "(Ingen titel)";
     renderArticleContent(article.content || "", article.article_images || []);
@@ -167,20 +186,60 @@ function openArticle(article, card) {
 
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    updateModalBack();
     modalClose.focus();
+}
+
+function openReferencedArticle(article) {
+    if (editingArticle) {
+        articlePath.push(editingArticle);
+    }
+    openArticle(article);
+}
+
+function updateModalBack() {
+    modalBack.hidden = articlePath.length === 0;
+}
+
+function goBackArticle() {
+    const previousArticle = articlePath.pop();
+    if (previousArticle) {
+        openArticle(previousArticle);
+    }
 }
 
 function renderArticleContent(content, images) {
     modalContent.replaceChildren();
     const imageMap = new Map(images.map((image) => [image.key, image.image_url]));
-    const referencePattern = /\{([^{}]+)\}\{([^{}]+)\}/g;
+    const referencePattern = /\[\[article:([^|]+)\|([^\]]+)\]\]|\{([^{}]+)\}\{([^{}]+)\}/g;
     let lastIndex = 0;
     let match;
 
     while ((match = referencePattern.exec(content)) !== null) {
         modalContent.append(document.createTextNode(content.slice(lastIndex, match.index)));
-        const key = match[1];
-        const text = match[2];
+        if (match[1]) {
+            const articleId = decodeMentionValue(match[1]);
+            const fallbackTitle = decodeMentionValue(match[2]);
+            const referencedArticle = articles.find((article) => String(article.id) === articleId);
+            const title = referencedArticle?.title || fallbackTitle;
+            const reference = document.createElement("button");
+            reference.className = "article-reference";
+            reference.type = "button";
+            reference.textContent = `@${title}`;
+            reference.setAttribute("aria-label", `Öppna artikel ${title}`);
+            if (referencedArticle) {
+                reference.addEventListener("click", () => openReferencedArticle(referencedArticle));
+            } else {
+                reference.disabled = true;
+                reference.title = "Den refererade artikeln finns inte längre.";
+            }
+            modalContent.append(reference);
+            lastIndex = referencePattern.lastIndex;
+            continue;
+        }
+
+        const key = match[3];
+        const text = match[4];
         const imageUrl = imageMap.get(key);
 
         if (!imageUrl) {
@@ -228,6 +287,113 @@ function renderArticleContent(content, images) {
     modalContent.append(document.createTextNode(content.slice(lastIndex)));
 }
 
+function findMention() {
+    const caret = contentInput.selectionStart;
+    const beforeCaret = contentInput.value.slice(0, caret);
+    const atIndex = beforeCaret.lastIndexOf("@");
+    if (atIndex < 0) {
+        return null;
+    }
+    const query = beforeCaret.slice(atIndex + 1);
+    if (/[\r\n]/.test(query)) {
+        return null;
+    }
+    return { start: atIndex, query };
+}
+
+function hideArticleSuggestions() {
+    articleSuggestions.hidden = true;
+    contentInput.setAttribute("aria-expanded", "false");
+    contentInput.removeAttribute("aria-activedescendant");
+    mentionStart = -1;
+    mentionQuery = "";
+    mentionMatches = [];
+    mentionActiveIndex = -1;
+}
+
+function selectMention(article) {
+    const caret = contentInput.selectionStart;
+    const title = article.title || "(Ingen titel)";
+    const token = `[[article:${encodeURIComponent(String(article.id))}|${encodeURIComponent(title)}]]`;
+    contentInput.setRangeText(token, mentionStart, caret, "end");
+    contentInput.focus();
+    hideArticleSuggestions();
+}
+
+function renderMentionSuggestions() {
+    articleSuggestions.replaceChildren();
+    if (!mentionMatches.length) {
+        hideArticleSuggestions();
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    mentionMatches.forEach((article, index) => {
+        const option = document.createElement("button");
+        option.className = "article-suggestion";
+        option.type = "button";
+        option.id = `article-suggestion-${index}`;
+        option.role = "option";
+        option.textContent = article.title || "(Ingen titel)";
+        option.classList.toggle("active", index === mentionActiveIndex);
+        option.addEventListener("mouseenter", () => {
+            mentionActiveIndex = index;
+            setActiveMentionSuggestion();
+        });
+        option.addEventListener("click", () => selectMention(article));
+        fragment.append(option);
+    });
+    articleSuggestions.append(fragment);
+    articleSuggestions.hidden = false;
+    contentInput.setAttribute("aria-expanded", "true");
+    const activeOption = articleSuggestions.querySelector(".article-suggestion.active");
+    if (activeOption) {
+        contentInput.setAttribute("aria-activedescendant", activeOption.id);
+    } else {
+        contentInput.removeAttribute("aria-activedescendant");
+    }
+}
+
+function setActiveMentionSuggestion() {
+    const options = [...articleSuggestions.querySelectorAll(".article-suggestion")];
+    options.forEach((option, index) => {
+        option.classList.toggle("active", index === mentionActiveIndex);
+    });
+    const activeOption = options[mentionActiveIndex];
+    if (activeOption) {
+        contentInput.setAttribute("aria-activedescendant", activeOption.id);
+    } else {
+        contentInput.removeAttribute("aria-activedescendant");
+    }
+}
+
+function updateMentionSuggestions() {
+    const mention = findMention();
+    if (!mention) {
+        hideArticleSuggestions();
+        return;
+    }
+
+    mentionStart = mention.start;
+    mentionQuery = mention.query;
+    const normalizedQuery = normalize(mentionQuery);
+    mentionMatches = articles
+        .filter((article) => {
+            if (editMode && article.id === editingArticle?.id) {
+                return false;
+            }
+            return normalize(article.title).includes(normalizedQuery);
+        })
+        .sort((left, right) =>
+            (left.title || "").localeCompare(right.title || "", "sv", {
+                sensitivity: "base"
+            })
+        )
+        .slice(0, 8);
+    mentionActiveIndex = mentionMatches.length ? 0 : -1;
+    renderMentionSuggestions();
+}
+
 function positionTooltip(reference, tooltip) {
     const referenceRect = reference.getBoundingClientRect();
     const tooltipRect = tooltip.getBoundingClientRect();
@@ -248,9 +414,13 @@ function positionTooltip(reference, tooltip) {
     tooltip.style.bottom = "auto";
 }
 
-function closeModal() {
+function closeModal(clearPath = true) {
     modal.hidden = true;
     document.body.style.overflow = "";
+    if (clearPath) {
+        articlePath = [];
+    }
+    updateModalBack();
     lastFocusedCard?.focus();
 }
 
@@ -326,7 +496,7 @@ function openEditModal(article) {
     for (const image of existingImages) {
         addExistingImage(image);
     }
-    closeModal();
+    closeModal(false);
     lastFocusedAddButton = document.activeElement;
     addModal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -902,11 +1072,36 @@ addModal.addEventListener("paste", (event) => {
 });
 
 modalClose.addEventListener("click", closeModal);
+modalBack.addEventListener("click", goBackArticle);
 modalEdit.addEventListener("click", () => openEditModal(editingArticle));
 modalDelete.addEventListener("click", requestDeleteArticle);
 addButton.addEventListener("click", openAddModal);
 addClose.addEventListener("click", requestCloseAddModal);
 addForm.addEventListener("submit", addArticle);
+contentInput.addEventListener("input", updateMentionSuggestions);
+contentInput.addEventListener("click", updateMentionSuggestions);
+contentInput.addEventListener("keyup", (event) => {
+    if (!["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(event.key)) {
+        updateMentionSuggestions();
+    }
+});
+contentInput.addEventListener("keydown", (event) => {
+    if (articleSuggestions.hidden) {
+        return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        mentionActiveIndex = (mentionActiveIndex + direction + mentionMatches.length) % mentionMatches.length;
+        renderMentionSuggestions();
+    } else if (event.key === "Enter" && mentionActiveIndex >= 0) {
+        event.preventDefault();
+        selectMention(mentionMatches[mentionActiveIndex]);
+    } else if (event.key === "Escape") {
+        event.preventDefault();
+        hideArticleSuggestions();
+    }
+});
 modal.addEventListener("click", (event) => {
     if (event.target === modal) {
         closeModal();
