@@ -7,6 +7,21 @@
     <title>Svett inköpslista</title>
 
     <style>
+        :root {
+            --bg: #121212;
+            --surface: #1a1a1a;
+            --surface-2: #242424;
+            --border: #333;
+            --border-strong: #555;
+            --text: #fff;
+            --muted: #aaa;
+            --accent: #66bb6a;
+            --accent-hover: #78c97c;
+            --accent-dark: #0d1a0e;
+            --danger: #f06464;
+            --danger-hover: #ff8585;
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -67,10 +82,19 @@
             gap: 25px;
         }
 
+        .page-header {
+            text-align: center;
+        }
+
+        .page-header p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
         .content-grid {
             width: 100%;
             display: grid;
-            grid-template-columns: minmax(300px, 420px) minmax(300px, 420px) minmax(180px, 220px);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             align-items: start;
             gap: 25px;
         }
@@ -78,7 +102,7 @@
         .supabase-panel,
         .media-column,
         .countdown,
-        .spotify,
+        .wiki-link,
         .rows,
         .data-row {
             min-width: 0;
@@ -87,6 +111,7 @@
         .media-column {
             display: grid;
             gap: 25px;
+            width: 100%;
         }
 
         h1 {
@@ -110,16 +135,84 @@
             border-radius: 5px;
         }
 
-        .spotify {
-            width: 420px;
+        .wiki-link {
+            width: 100%;
             max-width: 100%;
+            min-height: 72px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 24px;
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            background: var(--accent);
+            color: var(--accent-dark);
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 8px 24px rgba(102, 187, 106, 0.18);
+            transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
         }
 
-        .spotify iframe {
+        .wiki-link:hover,
+        .wiki-link:focus-visible {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(102, 187, 106, 0.28);
+        }
+
+        .wiki-link svg {
+            width: 28px;
+            height: 28px;
+            flex: 0 0 auto;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .receipt-button {
             width: 100%;
-            height: 480px;
-            border: none;
+            max-width: 100%;
+            min-height: 72px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 24px;
+            border: 1px solid var(--accent);
             border-radius: 12px;
+            background: var(--accent);
+            color: var(--accent-dark);
+            font: inherit;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 8px 24px rgba(102, 187, 106, 0.18);
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .receipt-button:hover,
+        .receipt-button:focus-visible {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(102, 187, 106, 0.28);
+        }
+
+        .receipt-button svg {
+            width: 28px;
+            height: 28px;
+            flex: 0 0 auto;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .supabase-panel {
@@ -139,8 +232,12 @@
                 display: grid;
             }
 
-            .spotify {
-                display: none;
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-actions {
+                grid-template-columns: 1fr;
             }
 
             .data-row {
@@ -194,8 +291,8 @@
         .delete-button {
             border: 0;
             border-radius: 6px;
-            background: #1db954;
-            color: #08140b;
+            background: var(--accent);
+            color: var(--accent-dark);
             cursor: pointer;
             font-weight: 700;
             padding: 10px 14px;
@@ -229,7 +326,7 @@
 
         .bulk-actions .mark-all {
             border-color: #4a8f50;
-            color: #66bb6a;
+            color: var(--accent);
         }
 
         .status {
@@ -302,7 +399,7 @@
             place-items: center;
             padding: 0;
             background: transparent;
-            color: #f06464;
+            color: var(--danger);
         }
 
         .delete-button img {
@@ -313,7 +410,7 @@
 
         .delete-button:hover,
         .delete-button:focus-visible {
-            color: #ff8585;
+            color: var(--danger-hover);
         }
 
         .all-entries-link {
@@ -332,10 +429,12 @@
         }
 
         .dashboard {
+            grid-column: 1 / -1;
             display: grid;
-            gap: 10px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
             width: 100%;
-            padding: 14px;
+            padding: 20px;
             border: 1px solid #333;
             border-radius: 12px;
             background: #1a1a1a;
@@ -344,14 +443,17 @@
         .dashboard h2 {
             margin: 0;
             font-size: 1.05rem;
+            grid-column: 1 / -1;
         }
 
         .dashboard-stat {
             display: flex;
             justify-content: space-between;
             gap: 10px;
-            padding: 7px 0;
-            border-bottom: 1px solid #2d2d2d;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #242424;
             color: #b8b8b8;
             font-size: 0.88rem;
         }
@@ -361,8 +463,10 @@
         }
 
         .dashboard-actions {
+            grid-column: 1 / -1;
             display: grid;
-            gap: 7px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
         }
 
         .dashboard-actions a {
@@ -377,14 +481,68 @@
         }
 
         .dashboard-actions .primary-action {
-            border-color: #4a8f50;
-            color: #83d98b;
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--accent-dark);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        .modal[hidden] {
+            display: none;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 760px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .modal-close {
+            padding: 8px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            background: var(--surface-2);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .modal-close:hover,
+        .modal-close:focus-visible {
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .restaurant-actions {
             display: grid;
             gap: 7px;
-            width: 420px;
+            width: 100%;
             max-width: 100%;
         }
 
@@ -396,7 +554,7 @@
             padding: 7px;
             border: 1px solid #333;
             border-radius: 12px;
-            background: #1a1a1a;
+            background: var(--surface);
         }
 
         .restaurant-info {
@@ -427,7 +585,7 @@
             place-items: center;
             border: 1px solid #555;
             border-radius: 6px;
-            background: #242424;
+            background: var(--surface-2);
             color: white;
             text-decoration: none;
         }
@@ -480,10 +638,10 @@
             display: grid;
             place-items: center;
             padding: 0;
-            border: 1px solid #4caf50;
+            border: 1px solid var(--accent);
             border-radius: 50%;
             background: transparent;
-            color: #66bb6a;
+            color: var(--accent);
             cursor: pointer;
         }
 
@@ -499,8 +657,8 @@
 
         .done-button:hover,
         .done-button:focus-visible {
-            background: #66bb6a;
-            color: #08140b;
+            background: var(--accent);
+            color: var(--accent-dark);
         }
     </style>
     <script src="./supabase-config.js" defer></script>
@@ -510,6 +668,9 @@
 
 <body>
     <main class="container">
+        <header class="page-header">
+            <h1>Svettlan 2026</h1>
+        </header>
         <div class="content-grid">
             <div class="media-column">
                 <div class="restaurant-actions">
@@ -547,19 +708,22 @@
                     </div>
                 </div>
 
-                <div class="spotify">
-                    <iframe
-                        data-testid="embed-iframe"
-                        src="https://open.spotify.com/embed/playlist/6eZr43n848gNbGdhb6j2UR?utm_source=generator&si=6980e427479545a3"
-                        title="Svettlan 2026-Spellista"
-                        width="100%"
-                        height="480"
-                        frameborder="0"
-                        allowfullscreen
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                        loading="lazy">
-                    </iframe>
-                </div>
+                <button id="receipt-button" class="receipt-button" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 2h9l3 3v17l-3-2-3 2-3-2-3 2z"></path>
+                        <path d="M9 8h6M9 12h6M9 16h4"></path>
+                    </svg>
+                    <span>Kvitton</span>
+                </button>
+
+                <a class="wiki-link" href="./wiki.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        <path d="M8 6h8M8 10h8"></path>
+                    </svg>
+                    <span>Svettwiki</span>
+                </a>
             </div>
 
             <section class="supabase-panel" aria-labelledby="data-heading">
@@ -591,6 +755,16 @@
                 <a class="all-entries-link" href="./all.html">Visa alla saker</a>
             </section>
 
+        </div>
+        <a class="settings-link" href="./settings.html" aria-label="Inställningar" title="Inställningar">⚙</a>
+    </main>
+
+    <div id="receipt-modal" class="modal" hidden>
+        <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+            <header class="modal-header">
+                <h2 id="receipt-modal-title">Kvitton</h2>
+                <button id="receipt-close" class="modal-close" type="button" aria-label="Stäng kvittostatistik">Stäng</button>
+            </header>
             <aside class="dashboard" aria-labelledby="dashboard-heading">
                 <h2 id="dashboard-heading">Kvittostatistik</h2>
                 <div class="dashboard-stat">
@@ -611,8 +785,40 @@
                     <a href="./receipt-summary.html">Visa betalningar</a>
                 </div>
             </aside>
-        </div>
-        <a class="settings-link" href="./settings.html" aria-label="Inställningar" title="Inställningar">⚙</a>
-    </main>
+        </section>
+    </div>
+
+    <script>
+        const receiptButton = document.querySelector("#receipt-button");
+        const receiptModal = document.querySelector("#receipt-modal");
+        const receiptClose = document.querySelector("#receipt-close");
+        let receiptButtonFocus = null;
+
+        function openReceiptModal() {
+            receiptButtonFocus = document.activeElement;
+            receiptModal.hidden = false;
+            document.body.style.overflow = "hidden";
+            receiptClose.focus();
+        }
+
+        function closeReceiptModal() {
+            receiptModal.hidden = true;
+            document.body.style.overflow = "";
+            receiptButtonFocus?.focus();
+        }
+
+        receiptButton.addEventListener("click", openReceiptModal);
+        receiptClose.addEventListener("click", closeReceiptModal);
+        receiptModal.addEventListener("click", (event) => {
+            if (event.target === receiptModal) {
+                closeReceiptModal();
+            }
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !receiptModal.hidden) {
+                closeReceiptModal();
+            }
+        });
+    </script>
 </body>
 </html>

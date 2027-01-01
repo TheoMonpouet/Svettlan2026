@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Svettwiki - Svettlan 2026</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 30px 20px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.12;
+            background:
+                url("./icons/SvettSquad3_2.png") 8% 12% / 78px 78px no-repeat,
+                url("./icons/SvettSquad3_2.png") 88% 16% / 62px 62px no-repeat,
+                url("./icons/SvettSquad3_2.png") 35% 8% / 52px 52px no-repeat,
+                url("./icons/SvettSquad3_2.png") 68% 34% / 70px 70px no-repeat,
+                url("./icons/SvettSquad3_2.png") 16% 82% / 92px 92px no-repeat,
+                url("./icons/SvettSquad3_2.png") 84% 78% / 82px 82px no-repeat,
+                url("./icons/SvettSquad3_2.png") 52% 54% / 54px 54px no-repeat,
+                url("./icons/SvettSquad3_2.png") 26% 42% / 68px 68px no-repeat,
+                url("./icons/SvettSquad3_2.png") 96% 48% / 74px 74px no-repeat,
+                url("./icons/SvettSquad3_2.png") 42% 88% / 58px 58px no-repeat,
+                url("./icons/SvettSquad3_2.png") 62% 92% / 88px 88px no-repeat,
+                url("./icons/SvettSquad3_2.png") 4% 58% / 58px 58px no-repeat,
+                url("./icons/SvettSquad3_2.png") 72% 66% / 48px 48px no-repeat,
+                url("./icons/SvettSquad3_2.png") 18% 28% / 64px 64px no-repeat,
+                url("./icons/SvettSquad3_2.png") 48% 24% / 72px 72px no-repeat,
+                url("./icons/SvettSquad3_2.png") 92% 92% / 56px 56px no-repeat,
+                url("./icons/SvettSquad3_2.png") 34% 64% / 82px 82px no-repeat,
+                url("./icons/SvettSquad3_2.png") 56% 72% / 60px 60px no-repeat,
+                url("./icons/SvettSquad3_2.png") 76% 6% / 44px 44px no-repeat,
+                url("./icons/SvettSquad3_2.png") 24% 96% / 50px 50px no-repeat;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            letter-spacing: -0.04em;
+        }
+
+        h2 {
+            margin-top: 32px;
+            font-size: 1.25rem;
+        }
+
+        p,
+        li {
+            line-height: 1.6;
+            color: #ddd;
+        }
+
+        .back-link {
+            color: #aaa;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .panel,
+        .article-card {
+            margin-top: 24px;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #1a1a1a;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+        }
+
+        .wiki-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .search-form input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-form input:focus {
+            border-color: #66bb6a;
+            box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.18);
+        }
+
+        .search-form button {
+            padding: 12px 18px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            cursor: pointer;
+        }
+
+        .add-button {
+            min-height: 46px;
+            padding: 12px 20px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #66bb6a;
+            color: #0d1a0e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-form button:hover,
+        .search-form button:focus-visible,
+        .add-button:hover,
+        .add-button:focus-visible {
+            border-color: #66bb6a;
+        }
+
+        .status {
+            min-height: 24px;
+            margin: 16px 0 0;
+            color: #aaa;
+        }
+
+        .status:empty {
+            display: none;
+        }
+
+        .status.error {
+            color: #ff8a80;
+        }
+
+        .article-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .article-card {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            min-height: 72px;
+            padding: 18px 20px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background: #1a1a1a;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .article-card h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .article-card:hover,
+        .article-card:focus-visible {
+            background: #222;
+            border-color: #66bb6a;
+            transform: translateY(-1px);
+        }
+
+        .article-card:focus-visible {
+            outline: 2px solid #66bb6a;
+            outline-offset: 2px;
+        }
+
+        .article-card::after {
+            content: "›";
+            color: #777;
+            font-size: 2rem;
+            line-height: 1;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .article-card:hover::after,
+        .article-card:focus-visible::after {
+            color: #66bb6a;
+            transform: translateX(3px);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        .modal[hidden] {
+            display: none;
+        }
+
+        .confirm-modal {
+            z-index: 20;
+        }
+
+        .confirm-dialog {
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            border: 1px solid #555;
+            border-radius: 12px;
+            background: #1a1a1a;
+        }
+
+        .confirm-dialog h2 {
+            margin: 0;
+        }
+
+        .confirm-dialog p {
+            margin: 14px 0 20px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .confirm-actions button {
+            padding: 10px 14px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            cursor: pointer;
+        }
+
+        .confirm-actions .confirm-discard {
+            border-color: #ff8a80;
+            color: #ff8a80;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 700px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 24px;
+            border: 1px solid #555;
+            border-radius: 12px;
+            background: #1a1a1a;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-button {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            padding: 8px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .edit-button:hover,
+        .edit-button:focus-visible {
+            border-color: #66bb6a;
+            color: #66bb6a;
+        }
+
+        .edit-button svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .delete-article {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: #f06464;
+            cursor: pointer;
+        }
+
+        .delete-article:hover,
+        .delete-article:focus-visible {
+            border-color: #ff8a80;
+        }
+
+        .delete-article svg {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+        }
+
+        .modal-close {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            cursor: pointer;
+        }
+
+        .article-form {
+            display: grid;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .article-form label {
+            display: grid;
+            gap: 6px;
+            color: #ddd;
+        }
+
+        .article-form input,
+        .article-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            font: inherit;
+        }
+
+        .article-form textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+
+        .article-form button {
+            justify-self: start;
+            padding: 12px 18px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #66bb6a;
+            color: #0d1a0e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .article-form button:hover,
+        .article-form button:focus-visible {
+            background: #78c97c;
+            border-color: #78c97c;
+        }
+
+        .field-hint {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #111;
+        }
+
+        .image-entry {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 6px;
+            background: #181818;
+        }
+
+        .image-entry .image-preview {
+            width: 120px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .image-key {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: white;
+            font: inherit;
+        }
+
+        .article-form .remove-image {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #242424;
+            color: #f06464;
+            cursor: pointer;
+        }
+
+        .article-form .remove-image:hover,
+        .article-form .remove-image:focus-visible {
+            border-color: #ff8a80;
+            background: #242424;
+        }
+
+        .article-form .remove-image svg {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            width: 20px;
+            height: 20px;
+            display: block;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+        }
+
+
+        .modal-content {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #ddd;
+        }
+
+        .image-reference {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: help;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .image-reference-text {
+            border-bottom: 1px dotted #66bb6a;
+        }
+
+        .image-reference-icon {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 2px;
+            font-size: 0.85em;
+        }
+
+        .image-reference-icon svg {
+            display: block;
+            width: 1em;
+            height: 1em;
+            overflow: visible;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: -0.1em;
+        }
+
+        .image-tooltip {
+            display: none;
+            position: fixed;
+            z-index: 20;
+            width: min(320px, 70vw);
+            padding: 6px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: #111;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .image-tooltip img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+        }
+
+        .image-reference:hover .image-tooltip,
+        .image-reference:focus .image-tooltip,
+        .image-reference:focus-within .image-tooltip {
+            display: block;
+        }
+
+        .modal-details {
+            display: grid;
+            gap: 8px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .wiki-toolbar,
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .search-form button,
+            .add-button {
+                width: 100%;
+            }
+
+            .article-card {
+                min-height: 64px;
+                padding: 16px;
+            }
+
+            .article-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Svettwiki</h1>
+            <a class="back-link" href="./index.html">Tillbaka till inköpslistan</a>
+        </header>
+
+        <div class="wiki-toolbar">
+            <form id="search-form" class="search-form" role="search">
+                <label for="search-input" hidden>Sök i artiklar</label>
+                <input id="search-input" type="search" placeholder="Sök i artiklar..." autocomplete="off">
+                <button type="submit">Sök</button>
+            </form>
+            <button id="add-button" class="add-button" type="button">+ Lägg till artikel</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <div id="article-list" class="article-list"></div>
+    </main>
+
+    <div id="article-modal" class="modal" hidden>
+        <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <header class="modal-header">
+                <h2 id="modal-title"></h2>
+                <div class="modal-actions">
+                    <button id="modal-edit" class="edit-button" type="button" aria-label="Redigera artikel" title="Redigera artikel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4z"></path>
+                        </svg>
+                    </button>
+                    <button id="modal-delete" class="delete-article" type="button" aria-label="Ta bort artikel" title="Ta bort artikel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 5l14 14"></path>
+                            <path d="M19 5L5 19"></path>
+                        </svg>
+                    </button>
+                    <button id="modal-close" class="modal-close" type="button" aria-label="Stäng artikel">Stäng</button>
+                </div>
+            </header>
+            <p id="modal-content" class="modal-content"></p>
+            <div id="modal-details" class="modal-details"></div>
+        </section>
+    </div>
+
+    <div id="add-modal" class="modal" hidden>
+        <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="add-title">
+            <header class="modal-header">
+                <h2 id="add-title">Lägg till artikel</h2>
+                <button id="add-close" class="modal-close" type="button" aria-label="Stäng formulär">Stäng</button>
+            </header>
+            <form id="add-form" class="article-form">
+                <label>
+                    Titel
+                    <input name="title" type="text" required>
+                </label>
+                <label>
+                    Innehåll
+                    <textarea name="content" required></textarea>
+                    <span class="field-hint">Du kan klistra in en bild direkt här. För att referera till en uppladdad bild, skriv <code>{key}{text}</code>, till exempel <code>{hero}{Testbild}</code>.</span>
+                </label>
+                <label>
+                    Bild (upload)
+                    <input id="image-file" name="image" type="file" accept="image/*" multiple>
+                </label>
+                <div id="image-previews"></div>
+                <button id="add-submit" type="submit">Lägg till</button>
+            </form>
+            <p id="add-status" class="status" role="status" aria-live="polite"></p>
+        </section>
+    </div>
+
+    <div id="discard-modal" class="modal confirm-modal" hidden>
+        <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="discard-title" aria-describedby="discard-message">
+            <h2 id="discard-title">Kasta ändringar?</h2>
+            <p id="discard-message">Du har osparade ändringar. Vill du stänga formuläret och kasta dem?</p>
+            <div class="confirm-actions">
+                <button id="discard-cancel" type="button">Avbryt</button>
+                <button id="discard-confirm" class="confirm-discard" type="button">Kasta ändringar</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="delete-confirm-modal" class="modal confirm-modal" hidden>
+        <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-message">
+            <h2 id="delete-confirm-title">Ta bort artikel?</h2>
+            <p id="delete-confirm-message">Artikel och dess bilder tas bort permanent.</p>
+            <div class="confirm-actions">
+                <button id="delete-cancel" type="button">Avbryt</button>
+                <button id="delete-confirm" class="confirm-discard" type="button">Ta bort</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="./supabase-config.js" defer></script>
+    <script src="./wiki.js" defer></script>
+</body>
+</html>
