@@ -193,3 +193,134 @@ begin
         alter publication supabase_realtime add table public."ReceiptRows";
     end if;
 end $$;
+
+create table if not exists public.articles (
+    id uuid primary key default gen_random_uuid(),
+    title text not null,
+    content text not null default '',
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+alter table public.articles drop column if exists slug;
+alter table public.articles drop column if exists category;
+alter table public.articles drop column if exists image_url;
+alter table public.articles enable row level security;
+grant select, insert, update, delete on table public.articles to anon, authenticated;
+
+drop policy if exists "Public can read articles" on public.articles;
+create policy "Public can read articles"
+on public.articles
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Public can insert articles" on public.articles;
+create policy "Public can insert articles"
+on public.articles
+for insert
+to anon, authenticated
+with check (true);
+
+drop policy if exists "Public can update articles" on public.articles;
+create policy "Public can update articles"
+on public.articles
+for update
+to anon, authenticated
+using (true)
+with check (true);
+
+drop policy if exists "Public can delete articles" on public.articles;
+create policy "Public can delete articles"
+on public.articles
+for delete
+to anon, authenticated
+using (true);
+
+create table if not exists public.article_images (
+    id uuid primary key default gen_random_uuid(),
+    article_id uuid not null references public.articles(id) on delete cascade,
+    key text not null,
+    image_url text not null,
+    position integer not null default 0,
+    created_at timestamptz not null default now()
+);
+
+alter table public.article_images add column if not exists key text;
+update public.article_images
+set key = 'legacy-' || id::text
+where key is null or btrim(key) = '';
+alter table public.article_images alter column key set not null;
+
+create unique index if not exists article_images_article_id_key_idx
+on public.article_images (article_id, key);
+
+create index if not exists article_images_article_id_position_idx
+on public.article_images (article_id, position);
+
+alter table public.article_images enable row level security;
+grant select, insert, delete on table public.article_images to anon, authenticated;
+
+drop policy if exists "Public can read article images" on public.article_images;
+create policy "Public can read article images"
+on public.article_images
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Public can insert article images" on public.article_images;
+create policy "Public can insert article images"
+on public.article_images
+for insert
+to anon, authenticated
+with check (true);
+
+drop policy if exists "Public can delete article images" on public.article_images;
+create policy "Public can delete article images"
+on public.article_images
+for delete
+to anon, authenticated
+using (true);
+
+create or replace function public.set_articles_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+    new.updated_at = now();
+    return new;
+end;
+$$;
+
+drop trigger if exists set_articles_updated_at on public.articles;
+create trigger set_articles_updated_at
+before update on public.articles
+for each row
+execute function public.set_articles_updated_at();
+
+notify pgrst, 'reload schema';
+
+insert into storage.buckets (id, name, public)
+values ('articles', 'articles', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Public can read article images" on storage.objects;
+create policy "Public can read article images"
+on storage.objects
+for select
+to anon, authenticated
+using (bucket_id = 'articles');
+
+drop policy if exists "Public can upload article images" on storage.objects;
+create policy "Public can upload article images"
+on storage.objects
+for insert
+to anon, authenticated
+with check (bucket_id = 'articles');
+
+drop policy if exists "Public can delete article images" on storage.objects;
+create policy "Public can delete article images"
+on storage.objects
+for delete
+to anon, authenticated
+using (bucket_id = 'articles');
